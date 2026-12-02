@@ -19,6 +19,7 @@ multiplayer racing, and `globe` is Globe racing. These are separate activities.
 | What current or past series can I explore? | `list_racing_series` with `league_key`, `type`, `status`, `page`; `get_racing_series` with `series_key` |
 | What tournaments are available? | `list_racing_tournaments`, then `get_racing_tournament` with `tournament_key` |
 | When do regular community sessions start? | `get_racing_schedule` |
+| Which Globe boats have the most podiums or finished races? | `get_globe_hall_of_fame`: Hall of Fame (podiums, ranked like a medal table) and Corinthian Trophy (races sailed to the finish), top 10 each in server order |
 
 Public exploration needs no account. A connected session can add the sailor's
 own context where permitted. Use `public_key`, never internal database IDs or
@@ -36,7 +37,9 @@ by default), and an exact `date` for rating snapshots. Multiplayer supports
 are `country`, `region`, `subregion`, `state` and `city`; use the discovered schema
 and do not invent a region or unsupported filter combination.
 
-Series `type` is `weekly|monthly|seasonal`; `status` is
+Series `type` is `weekly|monthly|seasonal`, half-year
+`wednesday|saturday|sunday` or yearly
+`saturday_yearly|monday_yearly|prime_days_yearly`; `status` is
 `current|past|upcoming`, determined by start/end dates. Detail includes revealed
 race contributions, points/formulas, qualification thresholds, unqualified
 sailors, and connected `my_*` progress. Preserve `revealed_races_only`,
@@ -125,7 +128,9 @@ include `my_result` and a first-page `my_attempts` preview outside the displayed
 leaderboard. For full own-attempt history, use `list_my_racing_entries` with the
 same `mode` and `race_key`, paginating with `page`.
 Entry detail gives total time, start/mark/finish `stats`, course `legs` and
-`maneuvers`. `compare_racing_entries` needs two different visible entries from the
+`maneuvers`. Multiplayer `handicap` is the start delay served in a pursuit
+race; `handicap_allowance` is the sailor's handicap in any race, and handicapped
+time = total time - `handicap` + `handicap_allowance`. `compare_racing_entries` needs two different visible entries from the
 same race and returns numeric differences plus aligned leg comparisons and a
 visual comparison link, not a stored AI comparison. Existing AI summaries belong
 to race detail. Differences are first minus second. Missing measurements remain null. Reading

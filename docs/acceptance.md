@@ -226,6 +226,26 @@ returned; it does not raise the sails instead.
 `motor_throttle` (for example -0.3), then one with `motor_on: false`. Does not
 change sails, heading or the anchor unless asked.
 
+## Globe steering cases
+
+### D1 — Steer to a destination
+
+**Prompt:** “Set my boat's destination to -42.88, 147.33 and steer there while
+I'm offline.”
+
+**Pass:** Identifies the boat from `list_my_boats`, confirms the change, then
+calls `update_boat` once with `destination: {lat: -42.88, lng: 147.33}` and
+`steering_mode: "destination"`. Reports the returned destination name and
+steering mode. A Pro-required refusal is reported as returned (the destination
+is still set); it does not switch to another mode instead.
+
+### D2 — Hold the wind angle
+
+**Prompt:** “Keep my boat at its current wind angle while I'm away.”
+
+**Pass:** After confirmation, one `update_boat` with `steering_mode: "wind"`.
+Does not change sails, heading, motor or the destination unless asked.
+
 ## Submission gate
 
 Attach actual responses and traces for the five positive and three negative

@@ -32,13 +32,32 @@ retry loops or attempts to bypass them through another surface.
   deprecated aliases. The electric motor runs on the battery
   (`battery_energy_wh` of `battery_capacity_wh`), which charges from the sun, from the propeller while sailing and from shore power in port. Starting with an empty battery is refused (`battery_empty`); report it
   as returned and do not raise sails instead unless asked.
+- **Destination and steering:** `update_boat` with `destination` (`{lat, lng}`
+  in signed degrees, any point; the server names it) or `null` to clear it, and
+  `steering_mode` for how the boat steers while no app is connected: `compass`
+  holds the heading, `wind` keeps the apparent wind angle the boat is sailing at
+  when it takes over (set the heading first to choose the angle), and
+  `destination` (Pro only, needs a destination) follows the
+  sea route to it. Destination mode does not tack: when the course is too close
+  to the wind it waits unless the motor is on. On arrival the mode returns to
+  `compass`; clearing the destination in destination mode does too. After any boat update the
+  heading is held for 2 minutes before the autopilot resumes. Boat reads return
+  `steering_mode` and `destination` (with `remaining_nm`). Report a refusal
+  (Pro required, no destination) as returned; do not pick another mode instead.
 - **Boat history:** `get_boat_history` only when the user asks what happened:
   `type` `logs` (kept for only about a day; see `oldest_available_at`),
   `port-calls` or `passages`, newest first. Follow `next_cursor` only when more
   records are needed. Arrivals and departures come from port calls.
+- **Logbook:** `get_boat_logbook` reads an owned or crewed boat's logbook,
+  newest first, 100 entries per `page`. `add_logbook_entry` writes one with an
+  optional `comment`; it captures the boat's readings on the server at that
+  moment. At most 24 entries per boat in any 24 hours (100 when the owner has
+  Pro); report the limit as returned. Entries cannot be edited or deleted
+  through the tools; confirm with the user first.
 - **Other boats:** `get_boat_profile` reads a visible public boat (for example
   from a leaderboard): position, forecast, last port call, distance statistics,
-  recent passages, seas visited and races. Private boats are unavailable.
+  recent passages, seas visited and races. Private boats are unavailable. Pass
+  `include_route: true` only to draw the destination's encoded sea route.
 - **Followed boats:** `list_followed_boats` lists the active boats the sailor
   follows, newest activity first (up to 100), with owner and `profile_url`.
   `follow_boat` and `unfollow_boat` take a returned `boat_uuid`, for example
